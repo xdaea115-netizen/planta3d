@@ -70,6 +70,7 @@ table{border-collapse:collapse;margin:8px 0}td,th{padding:3px 14px 3px 0;text-al
 <tr><td>Mirar</td><td>Arrastra con el mouse</td><td>Mueve el mouse</td></tr>
 <tr><td>Unidades</td><td colspan="2">Haz clic en una cisterna, tolva o chasis para ponerle su número y su color. <kbd>U</kbd>: buscar por número</td></tr>
 <tr><td>Mover cosas</td><td colspan="2">Primero actívalo con <kbd>G</kbd>. Después mantén el clic sobre un objeto y muévelo. Rueda: subir o bajar (al trotar, acercar o alejar). <kbd>R</kbd>: girar</td></tr>
+<tr><td>Borrar</td><td colspan="2">Con Mover activado, apunta a un objeto y pulsa <kbd>Supr</kbd>. <kbd>Ctrl</kbd> + <kbd>Z</kbd> lo devuelve</td></tr>
 <tr><td>Techos</td><td colspan="2"><kbd>T</kbd> los oculta o los muestra, para mover lo que está debajo</td></tr>
 <tr><td>Plano</td><td colspan="2"><kbd>P</kbd> vista desde arriba, sin techos, para marcar zonas y ponerles nombre</td></tr>
 <tr><td>Cambiar de vista</td><td colspan="2"><kbd>V</kbd></td></tr>
@@ -524,7 +525,8 @@ function mundo(o,l){const c=Math.cos(o.rot),s=Math.sin(o.rot),r=[];for(let i=0;i
 for(const o of objs)for(const q of o.partes){q.i=mallas[q.m].n++;}
 for(const n in mallas){const m=mallas[n];m.cap=m.din?1500:m.n;m.d=new Float32Array(Math.max(1,m.cap)*FL)}
 const COLORES={Blanco:'#f1f1ec',Gris:'#8b9195',Negro:'#26292c',Rojo:'#b01f1f',Azul:'#1f56a8',Amarillo:'#ebb41b',Naranja:'#de6a18',Verde:'#2c7c3f'};
-function escribe(o,sube=true){const t=o.tinte;for(const q of o.partes){const m=mallas[q.m],k=q.i*FL;m.d.set(mundo(o,q.l),k);let c=q.c,mt=q.mat;if(o.color&&q.pin){c=hex(COLORES[o.color]).map(v=>v*q.pin);mt=LISO}if(q.mat!==LETR){if(t===1)c=c.map((v,i)=>v*.72+[.32,.26,.06][i]);if(t===2)c=c.map((v,i)=>v*.4+[.6,.05,.03][i])}m.d.set(c,k+12);m.d[k+15]=mt;if(sube){gl.bindBuffer(gl.ARRAY_BUFFER,m.bi);gl.bufferSubData(gl.ARRAY_BUFFER,k*4,m.d,k,FL)}}}
+const NADA=new Float32Array(12);
+function escribe(o,sube=true){const t=o.tinte;for(const q of o.partes){const m=mallas[q.m],k=q.i*FL;m.d.set(o.borrado?NADA:mundo(o,q.l),k);let c=q.c,mt=q.mat;if(o.color&&q.pin){c=hex(COLORES[o.color]).map(v=>v*q.pin);mt=LISO}if(q.mat!==LETR){if(t===1)c=c.map((v,i)=>v*.72+[.32,.26,.06][i]);if(t===2)c=c.map((v,i)=>v*.4+[.6,.05,.03][i])}m.d.set(c,k+12);m.d[k+15]=mt;if(sube){gl.bindBuffer(gl.ARRAY_BUFFER,m.bi);gl.bufferSubData(gl.ARRAY_BUFFER,k*4,m.d,k,FL)}}}
 for(const o of objs)escribe(o,false);
 for(const n in mallas){const m=mallas[n];m.vao=gl.createVertexArray();gl.bindVertexArray(m.vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,m.v,gl.STATIC_DRAW);for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
  m.bi=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,m.bi);gl.bufferData(gl.ARRAY_BUFFER,m.d,gl.DYNAMIC_DRAW);for(let i=0;i<5;i++){gl.enableVertexAttribArray(i+2);gl.vertexAttribPointer(i+2,i<4?3:4,gl.FLOAT,false,FL*4,i*12);gl.vertexAttribDivisor(i+2,1)}
@@ -587,15 +589,15 @@ function guarda(){try{localStorage[CLAVE]=JSON.stringify(movs.filter(o=>o.x!==o.
 try{for(const[i,n,x,y,z,r]of JSON.parse(localStorage[CLAVE]||'[]')){const o=objs[i];if(o&&o.mov&&o.n===n){Object.assign(o,{x,y,z,rot:r});escribe(o)}}}catch(e){}
 /* --- números de unidad: solo para lo que ya tiene estructura armada --- */
 const ARMADAS=['Cisterna','Camión cisterna','Semirremolque tolva','Tolva en fabricación','Tanque en fabricación','Chasis en fabricación'],unidades=movs.filter(o=>ARMADAS.includes(o.n)),NUMS='planta3d_num';
-let mover=false,ficha=null,plano=false;
+let mover=false,ficha=null,plano=false;const todasU=[...unidades];
 // qué piezas de cada unidad se pintan (color de fábrica: tono) y el color elegido, que se guarda aparte
 const PINTA={'Semirremolque tolva':{'#d8dbd0':1,'#c9ccc2':.86},'Tolva en fabricación':{'#46302d':1,'#4d3631':1,'#543c37':.86,'#6e544c':.86,'#5f4841':.8},'Tanque en fabricación':{'#5e4035':1,'#7a5445':.86},'Chasis en fabricación':{'#43383b':1,'#4d4144':.9,'#493d40':.92,'#6b4c40':.92}},CLCOL='planta3d_color';
 for(const o of unidades){const t=PINTA[o.n]?Object.entries(PINTA[o.n]).map(([h,k])=>[String(hex(h)),k]):[[String(o.partes.find(q=>q.m==='sup').c),1]];for(const q of o.partes){const k=t.find(x=>x[0]===String(q.c));if(k)q.pin=k[1]}}
 try{for(const[i,n,c]of JSON.parse(localStorage[CLCOL]||'[]')){const o=objs[i];if(o&&o.n===n&&unidades.includes(o)&&COLORES[c]){o.color=c;escribe(o)}}}catch(e){}
-function pintaUnidad(c){ficha.color=c;escribe(ficha);sombraS=true;try{localStorage[CLCOL]=JSON.stringify(unidades.filter(o=>o.color).map(o=>[o.id,o.n,o.color]))}catch(e){aviso('No pude guardar el color en este navegador.',4)}muestraColores()}
+function pintaUnidad(c){ficha.color=c;escribe(ficha);sombraS=true;try{localStorage[CLCOL]=JSON.stringify(todasU.filter(o=>o.color).map(o=>[o.id,o.n,o.color]))}catch(e){aviso('No pude guardar el color en este navegador.',4)}muestraColores()}
 function muestraColores(){const p=$('fiP');p.textContent='';$('fiL').textContent=`Color: ${ficha.color||'original'}`;for(const c of['',...Object.keys(COLORES)]){const b=document.createElement('button');b.title=c||'Original';b.setAttribute('aria-label',b.title);b.style.background=c?COLORES[c]:'linear-gradient(135deg,#fff 46%,#b01f1f 46%,#b01f1f 54%,#fff 54%)';b.className=(ficha.color||'')===c?'si':'';b.onclick=()=>pintaUnidad(c);p.append(b)}}
 try{for(const[i,n,v]of JSON.parse(localStorage[NUMS]||'[]')){const o=objs[i];if(o&&o.n===n&&unidades.includes(o))o.num=v}}catch(e){}
-const guardaNums=()=>{try{localStorage[NUMS]=JSON.stringify(unidades.filter(o=>o.num!==undefined).map(o=>[o.id,o.n,o.num]))}catch(e){aviso('No pude guardar el número en este navegador.',4)}};
+const guardaNums=()=>{try{localStorage[NUMS]=JSON.stringify(todasU.filter(o=>o.num!==undefined).map(o=>[o.id,o.n,o.num]))}catch(e){aviso('No pude guardar el número en este navegador.',4)}};
 // si algo guardado de antes quedó encima de una unidad numerada de fábrica, vuelve a su sitio
 for(const u of unidades)if(u.num&&u.x===u.ini[0]&&u.z===u.ini[2])for(const q of movs)if(q!==u&&q.y<.1&&(q.x!==q.ini[0]||q.z!==q.ini[2])&&pisa(q,u)){[q.x,q.y,q.z,q.rot]=q.ini;escribe(q)}
 // solo la IND, sin unidad: se muestra con -? y puede repetirse
@@ -619,7 +621,7 @@ function vista(m,ini){if(mano.o)suelta();if(plano)salePlano();if(m==='trotar'){i
  hud()}
 const dir=(y,p)=>[-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)];
 function hud(){$('bP').className=plano?'si':'';$('bV').className=modo==='volar'&&!plano?'si':'';$('bT').className=modo==='trotar'?'si':'';$('bR').className=techoOn?'si':'';$('bM').className=mover?'si':'';$('bM').textContent=mover?'Mover: sí':'Mover: no';const k=s=>`<kbd>${s}</kbd>`;
- $('teclas').innerHTML=mano.o?`${k('R')} girar · Rueda: ${modo==='volar'?'subir o bajar':'acercar o alejar'} · Suelta el clic para dejarlo`:plano?`Arrastra: desplazarte · Rueda: acercar · Clic en una zona: editarla · Clic en una unidad: número y color · ${k('G')} mover: ${mover?'sí':'no'} · ${k('P')} salir`:modo==='volar'?`${k('W')}${k('A')}${k('S')}${k('D')} moverse · ${k('Espacio')} subir · ${k('C')} bajar · Arrastra para mirar · Clic en una unidad: número · ${k('G')} mover: ${mover?'sí':'no'} · ${k('U')} buscar · ${k('T')} techos · ${k('V')} trotar`:`${k('W')}${k('A')}${k('S')}${k('D')} trotar · ${k('Shift')} correr · ${k('Espacio')} saltar · Clic: ${mover?'agarrar':'número de la unidad'} · ${k('G')} mover: ${mover?'sí':'no'} · ${k('U')} buscar · ${k('V')} volar`}
+ $('teclas').innerHTML=mano.o?`${k('R')} girar · Rueda: ${modo==='volar'?'subir o bajar':'acercar o alejar'} · Suelta el clic para dejarlo`:plano?`Arrastra: desplazarte · Rueda: acercar · Clic en una zona: editarla · Clic en una unidad: número y color · ${k('G')} mover: ${mover?'sí · <kbd>Supr</kbd> borrar':'no'} · ${k('P')} salir`:modo==='volar'?`${k('W')}${k('A')}${k('S')}${k('D')} moverse · ${k('Espacio')} subir · ${k('C')} bajar · Arrastra para mirar · Clic en una unidad: número · ${k('G')} mover: ${mover?'sí · <kbd>Supr</kbd> borrar':'no'} · ${k('U')} buscar · ${k('T')} techos · ${k('V')} trotar`:`${k('W')}${k('A')}${k('S')}${k('D')} trotar · ${k('Shift')} correr · ${k('Espacio')} saltar · Clic: ${mover?'agarrar':'número de la unidad'} · ${k('G')} mover: ${mover?'sí · <kbd>Supr</kbd> borrar':'no'} · ${k('U')} buscar · ${k('V')} volar`}
 
 /* ============ GUANTE ============ */
 let cam={e:[0,0,0],d:[0,0,-1],x:[1,0,0],y:[0,1,0]},FOV=1.05;
@@ -637,8 +639,14 @@ function lleva(dt){const o=mano.o,d=rayoCursor();let x,z,base;
  const k=1-Math.exp(-dt*18);o.x+=(Math.max(1,Math.min(111,x))-o.x)*k;o.z+=(Math.max(1,Math.min(252,z))-o.z)*k;const ap=apoyo(o);const y=Math.max(ap+.25,(modo==='volar'?ap:0)+.25+mano.alt);o.y+=(y-o.y)*k;
  const m=mala(o);o.tinte=m?2:1;if(!m)mano.val=[o.x,o.y,o.z,o.rot];escribe(o);sombraS=true}
 function gira(s){const o=mano.o;if(!o)return;o.rot+=s*PI/12;mano.rot+=s*PI/12}
-function deshace(){if(mano.o)return;const h=hist.pop();if(!h){aviso('No hay nada que deshacer.');return}if(h.zonas){ZONAS=h.zonas;zSel=null;guardaZonas();listaZonas();return}const[o,x,y,z,r]=h;Object.assign(o,{x,y,z,rot:r,cae:0});escribe(o);sombraS=true;guarda()}
-let pideR=0;function restablece(){if(performance.now()-pideR>4000){pideR=performance.now();aviso('Pulsa Restablecer otra vez para devolver todo a su lugar.',4);return}pideR=0;hist.length=0;for(const o of movs){[o.x,o.y,o.z,o.rot]=o.ini;o.cae=0;escribe(o)}sombraS=true;guarda();aviso('Todo volvió a su lugar.')}
+/* --- borrar con Suprimir: el objeto sale de todas las listas, pero se puede recuperar --- */
+const CLBOR='planta3d_borrados',borrados=new Set(),guardaBorrados=()=>{try{localStorage[CLBOR]=JSON.stringify([...borrados].map(o=>[o.id,o.n]))}catch(e){aviso('No pude guardar lo borrado en este navegador.',4)}};
+function saca(o){for(const l of[movs,solidos,unidades]){const i=l.indexOf(o);if(i>=0)l.splice(i,1)}const e=placas.get(o);if(e){e.remove();placas.delete(o)}o.borrado=true;o.tinte=0;o.cae=0;borrados.add(o);escribe(o);sombraS=true}
+function revive(o){if(!borrados.delete(o))return;o.borrado=false;movs.push(o);if(o.solido&&o.h>0)solidos.push(o);if(todasU.includes(o))unidades.push(o);escribe(o);sombraS=true}
+function borra(){if(!mover){aviso('Para borrar cosas, activa Mover con la tecla G.',3.5);return}const o=mano.o||enc;if(!o||!o.mov){aviso('Apunta con el guante a lo que quieras borrar.');return}
+ if(mano.o){mano.o=null;[o.x,o.y,o.z,o.rot]=mano.val}enc=null;saca(o);hist.push({borrado:o});if(hist.length>60)hist.shift();guarda();guardaBorrados();hud();aviso(`Borré: ${o.n}${o.num?' '+rotulo(o):''}. Con Deshacer vuelve.`,4)}
+function deshace(){if(mano.o)return;const h=hist.pop();if(!h){aviso('No hay nada que deshacer.');return}if(h.borrado){revive(h.borrado);guarda();guardaBorrados();aviso(`Volvió: ${h.borrado.n}.`);return}if(h.zonas){ZONAS=h.zonas;zSel=null;guardaZonas();listaZonas();return}const[o,x,y,z,r]=h;Object.assign(o,{x,y,z,rot:r,cae:0});escribe(o);sombraS=true;guarda()}
+let pideR=0;function restablece(){if(performance.now()-pideR>4000){pideR=performance.now();aviso('Pulsa Restablecer otra vez para devolver todo a su lugar, también lo borrado.',4);return}pideR=0;hist.length=0;for(const o of[...borrados])revive(o);guardaBorrados();for(const o of movs){[o.x,o.y,o.z,o.rot]=o.ini;o.cae=0;escribe(o)}sombraS=true;guarda();aviso('Todo volvió a su lugar.')}
 function verFoto(i){const a=areaDe(FOTOS[i][0],FOTOS[i][1]);$('fT').textContent=`Foto ${i+1}: ${a}`;ponPanel('foto')}
 
 const AREAS=[['Portón y subestación',28.5,238,18,14],['Jaula de cilindros',28.5,221.5,9,7],['Estacionamiento',28.5,214.5,9,37],['Nave frontal',4,214.5,24.5,38],['Oficinas',10,196.5,26,18.5],['Nave de cisternas',3,125.5,33,71],['Nave 1: habilitado y armado',46,189.5,32,50],['Nave 2: soldadura',78,189.5,32,50],['Talleres',58,243.5,39,8.5],['Edificio blanco',97,239.5,14,12.5],['Gas y tanques de aire',97,162,14,27.5],['Zona de tolvas',36,159,9,30],['Cisternas terminadas',36,141,12,18],['Carpas',14,88,22,30],['Cobertizo',98,118,13,26],['Patio de contenedores',46,156,51,33.5],['Patio de camiones',46,118,52,38],['Vía principal',35.5,118,10.5,134],['Pasaje de talleres',46,239.5,51,12.5],['Patio del fondo',1,1,110,125]];
@@ -747,7 +755,7 @@ function cuadro(dt){mueve(dt);paso(dt);pinta();interfaz(dt)}
 let espera=150,sube=600;function ciclo(t){const r=t-ult;ult=t;if(espera>0)espera--;if(r>0&&r<200&&!document.hidden){med+=(r-med)*.05;if(!espera){if(med>25&&esc>.7){esc=Math.max(.7,esc-.1);med=17;espera=60;sube=600}else if(med<19.5&&esc<1&&--sube<=0){esc=Math.min(1,esc+.1);sube=600;espera=60}}}cuadro(Math.min(.05,r/1000||0));requestAnimationFrame(ciclo)}
 
 /* ============ CONTROLES ============ */
-addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='KeyZ'){e.preventDefault();if(!panel)deshace();return}if(e.target===$('zN')){if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();$('zN').blur()}return}if(e.ctrlKey||e.altKey||e.metaKey)return;audio();if(plano&&!panel&&e.code==='Escape'){zNueva=false;gz=null;eligeZona(null);return}if(plano&&!panel&&e.code==='Delete'&&zSel){borraZona();return}if(panel){if(e.code==='Enter'&&panel==='ficha'&&e.target===$('fiN')){e.preventDefault();guardaFicha();return}if(e.code==='Escape'||(panel==='foto'&&e.code==='KeyE')){ponPanel(null);lock()}return}
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='KeyZ'){e.preventDefault();if(!panel)deshace();return}if(e.target===$('zN')){if(e.code==='Enter'||e.code==='Escape'){e.preventDefault();$('zN').blur()}return}if(e.ctrlKey||e.altKey||e.metaKey)return;audio();if(plano&&!panel&&e.code==='Escape'){zNueva=false;gz=null;eligeZona(null);return}if(e.code==='Delete'&&!panel){e.preventDefault();if(e.repeat)return;if(plano&&zSel&&!(mover&&(mano.o||enc)))borraZona();else borra();return}if(panel){if(e.code==='Enter'&&panel==='ficha'&&e.target===$('fiN')){e.preventDefault();guardaFicha();return}if(e.code==='Escape'||(panel==='foto'&&e.code==='KeyE')){ponPanel(null);lock()}return}
  if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();if(e.repeat)return;tk[e.code]=1;
  if(e.code==='KeyV')vista(modo==='volar'?'trotar':'volar');if(e.code==='KeyP'){plano?vista('volar'):entraPlano();return}if(e.code==='KeyG')ponMover();if(e.code==='KeyU'){e.preventDefault();if(mano.o)suelta();abreLista();return}if(e.code==='KeyR')gira(e.shiftKey?-1:1);if(e.code==='KeyT'&&!plano){techoOn=!techoOn;hud()}if(e.code==='Space')J.salto=.15});
 addEventListener('keyup',e=>{delete tk[e.code]});addEventListener('blur',()=>{tk={};arr=null});
@@ -766,6 +774,7 @@ function borraZona(){const n=zSel[0];antesZonas();ZONAS.splice(ZONAS.indexOf(zSe
 $('zN').onfocus=()=>{$('zN').previo=ZONAS.map(a=>[...a])};$('zN').oninput=()=>{if(zSel){zSel[0]=$('zN').value.trim()||'Sin nombre';guardaZonas();listaZonas()}};$('zN').onblur=()=>{const p=$('zN').previo;if(p&&JSON.stringify(p)!==JSON.stringify(ZONAS)&&zSel)hist.push({zonas:p});$('zN').previo=null;if(zSel)$('zN').value=zSel[0]};$('bM').onclick=ponMover;$('bL').onclick=abreLista;$('liB').oninput=pintaLista;$('liC').onclick=$('fiC').onclick=()=>{ponPanel(null);lock()};$('fiG').onclick=guardaFicha;$('fiQ').onclick=()=>{ficha.num='';guardaNums();ponPanel(null);aviso('Número quitado.');lock()};$('bU').onclick=deshace;$('bX').onclick=restablece;$('bA').onclick=()=>ponPanel('inicio');
 $('iV').onclick=()=>{ponPanel(null);lock()};
 $('fC').onclick=()=>{ponPanel(null);lock()};$('fI').onerror=()=>{$('fT').textContent='No encuentro la foto. La carpeta planta_fotos debe estar junto a este archivo.'};
+try{for(const[i,n]of JSON.parse(localStorage[CLBOR]||'[]')){const o=objs[i];if(o&&o.mov&&o.n===n)saca(o)}}catch(e){}
 hud();requestAnimationFrame(ciclo);
 </script>
 </body>
