@@ -59,7 +59,7 @@ table{border-collapse:collapse;margin:8px 0}td,th{padding:3px 14px 3px 0;text-al
 <div class="caja" id="teclas"></div>
 <div class="caja" id="plan"><h2>Plano por zonas</h2><div class="fi"><button id="zA" class="si">Nueva zona</button><button id="zG">Girar plano</button><button id="zV">Ver todo</button></div>
 <div id="zE"><label for="zN">Nombre de la zona</label><input id="zN" maxlength="40" autocomplete="off"><div id="zC" class="fi"></div><div class="fi"><button id="zO" class="si">Listo</button><button id="zB">Borrar zona</button></div></div><div id="zL"></div></div>
-<div class="panel" id="inicio" style="display:flex"><div>
+<div class="panel" id="inicio"><div>
 <h1>Planta en 3D</h1>
 <div>Recorre la planta y mueve las cosas con el guante. Las medidas son aproximadas. Necesitas teclado y mouse.</div>
 <table>
@@ -74,7 +74,7 @@ table{border-collapse:collapse;margin:8px 0}td,th{padding:3px 14px 3px 0;text-al
 <tr><td>Plano</td><td colspan="2"><kbd>P</kbd> vista desde arriba, sin techos, para marcar zonas y ponerles nombre</td></tr>
 <tr><td>Cambiar de vista</td><td colspan="2"><kbd>V</kbd></td></tr>
 </table>
-<button id="iV" class="si">Empezar volando</button><button id="iT">Empezar trotando</button></div></div>
+<button id="iV" class="si">Cerrar</button></div></div>
 <div class="panel" id="ficha"><div><h2 id="fiT"></h2><div>Número de la unidad: IND, guion y número. Ejemplo: 1234-1<br>Si no sabes qué unidad es, escribe solo la IND.</div><input id="fiN" maxlength="12" autocomplete="off" aria-label="Número de la unidad"><div id="fiE"></div><div id="fiL">Color</div><div id="fiP"></div><button id="fiG" class="si">Guardar</button><button id="fiQ">Quitar número</button><button id="fiC">Cerrar</button></div></div>
 <div class="panel" id="lista"><div><h2>Unidades</h2><div id="liD"></div><input id="liB" placeholder="Buscar número o IND" autocomplete="off" aria-label="Buscar unidad"><div id="liU"></div><button id="liC">Cerrar</button></div></div>
 <div class="panel" id="foto"><div><img id="fI" alt="Foto real de este punto"><div id="fT"></div><button id="fC">Cerrar</button></div></div>
@@ -580,7 +580,7 @@ const choca=(x,z,y)=>solidos.some(o=>o!==mano.o&&o.y+o.h>y+.42&&o.y<y+1.7&&dentr
 const suelo=(x,z,y)=>{let s=0;for(const o of solidos)if(o!==mano.o&&o.y+o.h>s&&o.y+o.h<=y+.43&&dentroO(o,x,z,RJ*.7))s=o.y+o.h;return s};
 
 /* ============ ESTADO ============ */
-let modo='volar',techo=.0,techoOn=true,techoV=1,panel='inicio',tk={},mx=innerWidth/2,my=innerHeight/2,arr=null,bloqueo=false,sinLock=false,avisoT=0,T=0,enc=null;
+let modo='volar',techo=.0,techoOn=true,techoV=1,panel=null,tk={},mx=innerWidth/2,my=innerHeight/2,arr=null,bloqueo=false,sinLock=false,avisoT=0,T=0,enc=null;
 const F={x:56,y:66,z:292,yaw:0,pit:-.66},mano={o:null,dx:0,dz:0,alt:0,t:0,dist:3,py:0},hist=[];
 const CLAVE='planta3d_v2';
 function guarda(){try{localStorage[CLAVE]=JSON.stringify(movs.filter(o=>o.x!==o.ini[0]||o.z!==o.ini[2]||o.rot!==o.ini[3]||o.y>.01).map(o=>[o.id,o.n,+o.x.toFixed(3),+o.y.toFixed(3),+o.z.toFixed(3),+o.rot.toFixed(4)]))}catch(e){}}
@@ -764,7 +764,7 @@ $('bV').onclick=()=>vista('volar');$('bT').onclick=()=>vista('trotar');$('bR').o
 $('bP').onclick=()=>plano?vista('volar'):entraPlano();$('zA').onclick=()=>{zNueva=!zNueva;eligeZona(null);if(zNueva)aviso('Arrastra en el plano para marcar la zona.',4)};$('zV').onclick=()=>encuadra(0,0,112,253);$('zG').onclick=()=>{P.yaw=P.yaw?0:-PI/2;if(zSel)eligeZona(zSel,true);else encuadra(0,117,112,136)};$('zO').onclick=()=>eligeZona(null);
 function borraZona(){const n=zSel[0];antesZonas();ZONAS.splice(ZONAS.indexOf(zSel),1);guardaZonas();eligeZona(null);aviso(`Borré la zona ${n}. Con Deshacer vuelve.`,4)}$('zB').onclick=borraZona;
 $('zN').onfocus=()=>{$('zN').previo=ZONAS.map(a=>[...a])};$('zN').oninput=()=>{if(zSel){zSel[0]=$('zN').value.trim()||'Sin nombre';guardaZonas();listaZonas()}};$('zN').onblur=()=>{const p=$('zN').previo;if(p&&JSON.stringify(p)!==JSON.stringify(ZONAS)&&zSel)hist.push({zonas:p});$('zN').previo=null;if(zSel)$('zN').value=zSel[0]};$('bM').onclick=ponMover;$('bL').onclick=abreLista;$('liB').oninput=pintaLista;$('liC').onclick=$('fiC').onclick=()=>{ponPanel(null);lock()};$('fiG').onclick=guardaFicha;$('fiQ').onclick=()=>{ficha.num='';guardaNums();ponPanel(null);aviso('Número quitado.');lock()};$('bU').onclick=deshace;$('bX').onclick=restablece;$('bA').onclick=()=>ponPanel('inicio');
-$('iV').onclick=()=>{audio();ponPanel(null);vista('volar')};$('iT').onclick=()=>{audio();ponPanel(null);vista('trotar',true)};
+$('iV').onclick=()=>{ponPanel(null);lock()};
 $('fC').onclick=()=>{ponPanel(null);lock()};$('fI').onerror=()=>{$('fT').textContent='No encuentro la foto. La carpeta planta_fotos debe estar junto a este archivo.'};
 hud();requestAnimationFrame(ciclo);
 </script>
