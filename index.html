@@ -328,6 +328,8 @@ muro(32.4,174,3.8,.3,3.2,'#e4e1d6',YESO);muro(28.1,174,.4,12.4,3.4);
 // lindero por fuera de la garita: sale del ladrillo en diagonal y llega recto al muro gris
 ob('Muro',34.95,177.2,8.8,.35,4.4,{rot:.769});B(0,2.2,0,8.8,4.4,.35,'#96604c',BLOQ);B(0,4.45,0,8.9,.14,.45,'#8b8881',CONC);for(const x of[-4.25,0,4.1])B(x,2.2,0,.4,4.4,.45,'#a29e94',CONC);
 muro(28.4,180.05,3.6,.35,4.4,'#96604c');
+// la garita ocupa todo el espacio hasta el lindero: techo en franjas que terminan dentro del muro diagonal
+ob('Garita',28.5,174,1,1,0,{solido:false});{const t=(x0,x1,z0,z1)=>B((x0+x1)/2,3.29,(z0+z1)/2,x1-x0,.1,z1-z0,'#7d5f52',CONC);t(-.05,4,-.13,6.2);for(let x=4;x<9.3;x+=.3)t(x,x+.3,x<7.6?-.13:.2,9.44-(x+.15)*.967)}
 // pared que cierra el pasillo de la garita, con el poyo de los cascos
 muro(29.6,171.6,.3,2.5,3.2,'#e4e1d6',YESO);
 ob('Poyo',30.1,172.35,.45,1.3,.5);B(0,.25,0,.45,.5,1.3,'#8d7a68',CONC);for(let i=0;i<3;i++){pz('esf',0,.53,-.4+i*.4,.27,.26,.31,i?'#f0f0ea':'#e3c02c');B(.06,.53,-.4+i*.4,.32,.02,.27,i?'#e4e4de':'#d1ae22')}
