@@ -115,7 +115,7 @@ perfil('tina',[[-.5,1],[-.48,.5],[-.38,.17],[-.2,0],[.2,0],[.38,.17],[.48,.5],[.
   for(const s of abierto?[]:[-1,1]){const o=v.length/6;v.push(0,0,s*.5,0,0,s);for(const p of P)v.push(...p,s*.5,0,0,s);for(let i=1;i<=S;i++)s>0?ix.push(o,o+i,o+i+1):ix.push(o,o+i+1,o+i)}
   if(abierto){const o=v.length/6,l=(k,m)=>Math.max(-m,Math.min(m,k));for(const p of P)v.push(...p,.5,0,0,1,l(p[0],.385),l(p[1],.32),.5,0,0,1);for(let i=0;i<S;i++){const k=o+i*2;ix.push(k,k+2,k+1,k+1,k+2,k+3)}}
   malla(n,v,ix)};sup('sup');sup('supA',true);
- // tanque de la 5364: hombros caídos arriba y panza más cuadrada; tanA lleva la boca trasera grande
+ // tanque del camión en obra: hombros caídos arriba y panza más cuadrada; tanA lleva la boca trasera grande
  const tan=(n,abierto)=>{const v=[],ix=[],S=56,q=(k,e)=>Math.sign(k)*Math.pow(Math.abs(k),e),P=[],N=[];for(let i=0;i<=S;i++){const a=i/S*2*PI,s=Math.sin(a),e=s>0?3.1:4.6,x=q(Math.cos(a),2/e)/2,y=q(s,2/e)/2;P.push([x,y]);N.push(norm([q(2*x,e-1),q(2*y,e-1),0]))}
   for(let i=0;i<=S;i++)v.push(...P[i],-.5,...N[i],...P[i],.5,...N[i]);for(let i=0;i<S;i++){const o=i*2;ix.push(o,o+2,o+1,o+1,o+2,o+3)}
   for(const s of abierto?[]:[-1,1]){const o=v.length/6;v.push(0,0,s*.5,0,0,s);for(const p of P)v.push(...p,s*.5,0,0,s);for(let i=1;i<=S;i++)s>0?ix.push(o,o+i,o+i+1):ix.push(o,o+i+1,o+i)}
@@ -146,7 +146,7 @@ const barra=(x1,y1,z1,x2,y2,z2,g,c,mat=0,m='box')=>{// barra entre dos puntos
 const rueda=(x,z,r=.5,g=.34)=>{C(x,r,z,r*2,g,r*2,'#1c1e20',GOMA,0,0,PI/2);C(x+Math.sign(x)*.03,r,z,r*1.05,g,r*1.05,'#b4b8ba',0,0,0,PI/2)};
 const mv=(x,y,w,h,rot)=>({x:x+w/2,z:y+h/2,L:Math.max(w,h),A:Math.min(w,h),o:{mov:true,rot:rot??(w>h?PI/2:0)}});
 
-// camión cisterna con gabinete trasero abierto, copiado de las fotos de la 5364 (cabina hacia -z)
+// camión cisterna con gabinete trasero abierto, copiado de las fotos (cabina hacia -z)
 function cisternaObra(x,z){const L=10.2,t1=L/2,t0=-t1+2.7,g=1.5,ts=t1-g,lt=ts-t0,zt=(t0+ts)/2,Y=2.28,A=2.02,T=Y+A/2,c='#a3aaa7',r='#979e9b',f='#24282b',m='#d2b478',d='#7f8784',N='#17191b';
  ob('Camión cisterna',x,z,2.6,L,4.25,{mov:true});cabina(-t1,'#a01a2a');
  // cabina alta con deflector, estribos y guardafangos
