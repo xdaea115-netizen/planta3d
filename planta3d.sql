@@ -32,3 +32,6 @@ begin
 end $$;
 revoke all on function public.planta3d_leer(text), public.planta3d_guardar(text,jsonb) from public;
 grant execute on function public.planta3d_leer(text), public.planta3d_guardar(text,jsonb) to anon, authenticated;
+
+-- La única planta, compartida por todos los que abren la página.
+insert into public.planta3d_salas(sala) values('planta-rmb-sateci-general') on conflict do nothing;
