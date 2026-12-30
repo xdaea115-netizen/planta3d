@@ -181,7 +181,31 @@ function muro(x,y,w,h,alt=3.4,c='#a09d95',mat=BLOQ){ob('Muro',x+w/2,y+h/2,w,h,al
 function cerco(x,y,w,h,alt=2.9){ob('Cerco',x+w/2,y+h/2,Math.max(w,.2),Math.max(h,.2),alt);B(0,alt/2+.1,0,w>h?w:.08,alt-.1,h>w?h:.08,'#d5d8d6',CORR);const L=Math.max(w,h);for(let i=0;i<=L+.01;i+=L/Math.ceil(L/3))w>h?B(-w/2+i,alt/2,.08,.09,alt,.09,'#6d7274'):B(.08,alt/2,-h/2+i,.09,alt,.09,'#6d7274')}
 function columna(x,z,alt,g=.9){ob('Columna',x,z,g,g,alt);B(0,alt/2,0,g*.8,alt,g,'#a9a59b',CONC)}
 
-function cisterna(x,y,w,h,o={}){const q=mv(x,y,w,h),L=q.L;ob(o.cab?'Camión cisterna':'Cisterna',q.x,q.z,2.6,L,3.92,q.o);const G=!!o.gab,k=G?L-6.816:o.cab?2.75:0,l=L-k,zc=G?1.335:k/2,AN=G?2.58:2.5,c=o.c||'#eeeadb',f=o.c?'#26292c':'#23303a',r=o.c&&!o.gab?'#8c9296':o.gab?'#ccd0cb':'#e9e6dc',Y=G?2.1:2.2,A=1.86,g=G?1.2:0,yb=Y+A*.3,zt=zc-g/2,lt=l-g,t0=zc-l/2,t1=zc+l/2,m=Math.max(3,Math.round(lt/1.9));
+// cisterna de 10 000 galones según plano: 10,86 de largo, 2,60 de ancho, 3,94 de alto, tanque de 10,245 y tres ejes a 1,25. Con cab, enganchada a su tracto
+function cisterna3(x,y,w,h,cab){const q=mv(x,y,w,h),k=cab?2.75:0,L=10.86+k,z0=k/2,c='#eeeadb',f='#23303a',r='#e9e6dc',g='#9aa0a2',N='#1b1e20',Y=2.32,A=1.72,a=z0-5.2,b=a+10.245,m=(a+b)/2,S=[-1,1];ob(cab?'Camión cisterna':'Cisterna',q.x,q.z,2.6,L,3.94,q.o);
+ pz('sup',0,Y,m,2.58,A,10.245,c);for(let i=0;i<=9;i++)pz('sup',0,Y,a+.02+10.2*i/9,2.6,A+.02,.035,c);
+ // chasis con placa de enganche y apoyos del tanque
+ for(const s of[-.5,.5]){B(s,1.37,z0-.05,.13,.2,10.5,f);B(s,1.17,z0+1.65,.13,.24,7.2,f)}for(let i=0;i<9;i++)B(0,1.42,a+.5+i*1.15,1.7,.12,.12,c);B(0,1.285,z0-4.45,1.2,.03,1.3,f);C(0,1.2,z0-4.49,.09,.17,.09,g);
+ // pasarela con cajón lateral, tapas y barandas
+ B(0,3.2,m,.95,.05,10,g);for(const s of S){B(s*.49,3.25,m,.03,.16,10.05,c);for(const v of[3.58,3.92])barra(s*.47,v,a+.1,s*.47,v,b+.1,.045,r);for(let i=0;i<9;i++)barra(s*.49,3.18,a+.1+i*10.145/8,s*.47,3.92,a+.1+i*10.145/8,.045,r)}for(const z of[a+.1,b+.1])for(const v of[3.58,3.92])barra(-.47,v,z,.47,v,z,.045,r);
+ for(const z of[-3.3,0,3.3]){C(0,3.28,m+z,.62,.13,.62,'#b9b6aa');C(0,3.36,m+z,.5,.05,.5,'#8d9290');B(.3,3.35,m+z,.12,.06,.1,'#5d6467')}
+ // escalera delantera al centro
+ for(const s of[-.21,.21])barra(s,1.25,z0-5.36,s,3.9,z0-5.36,.045,r);for(let i=0;i<9;i++)B(0,1.4+i*.29,z0-5.36,.42,.035,.035,r);
+ // patas a 2,39 del perno, llanta de repuesto, caja de válvulas y tubos portamangueras
+ for(const s of S){const p=cab?.55:.17;B(s*.85,.95,z0-2.1,.14,.8,.14,f);B(s*.85,p+.15,z0-2.1,.1,.5,.1,g);B(s*.85,p-.12,z0-2.1,.34,.06,.34,f);barra(s*.85,.75,z0-2.1,s*.52,1.2,z0-1.6,.06,f);
+  B(s*.98,.92,z0+.24,.55,.88,1.24,f);B(s*1.262,.95,z0-.04,.02,.6,.5,'#33434f');B(s*1.262,.95,z0+.52,.02,.6,.5,'#33434f');B(s*1.28,.95,z0+.24,.02,.16,.05,g);
+  C(s*1.17,1.53,z0+.35,.18,2.3,.18,r,0,PI/2);C(s*1.17,1.53,z0+3.2,.18,3,.18,r,0,PI/2);for(const z of[-.6,1.3,1.9,3.2,4.5])B(s*1.12,1.44,z0+z,.16,.1,.05,f);
+  // rombos de seguridad y cinta reflectiva
+  for(const[z,t]of[[2.9,'#f4f4ef'],[3.5,'#c4302b']])B(s*1.292,2.15,z0+z,.012,.3,.3,t,0,PI/4);for(let i=0;i<9;i++)B(s*.575,1.37,z0-4.6+i*1.15,.02,.07,.42,i%2?'#f2f2f2':'#c62a2a')}
+ B(0,.72,z0-2.1,1.7,.07,.07,f);C(-.7,.84,z0-1.32,1.06,.28,1.06,'#1c1e20',GOMA);C(-.7,.84,z0-1.32,.56,.3,.56,g);for(const v of[-.95,-.45])B(v,.67,z0-1.32,.05,.04,1.2,f);
+ // tres ejes con llantas dobles de 1,059 y guardafangos
+ for(const z of[1.85,3.1,4.35]){C(0,.53,z0+z,.14,1.9,.14,N,0,0,0,PI/2);for(const s of S){rueda(s*.985,z0+z,.53,.58);B(s*.5,.85,z0+z,.1,.4,.14,N)}}
+ for(const s of S){B(s*.985,1.14,z0+3.1,.62,.03,3.3,r);B(s*.985,1.0,z0+1.3,.62,.03,.55,r,0,-.6);B(s*.985,1.0,z0+4.9,.62,.03,.55,r,0,.6);B(s*.985,.62,z0+5.12,.56,.5,.02,'#17191b',GOMA)}
+ // tapa trasera con gabinete, bocas, luces y parachoques
+ B(0,2.35,b+.06,.9,1.3,.14,c);B(0,2.35,b+.14,.76,1.14,.02,r);B(.28,2.35,b+.16,.04,.16,.03,'#5d6467');for(const s of S){C(s*1,1.62,b+.1,.3,.24,.3,g,0,PI/2);C(s*.98,2.75,b+.03,.14,.05,.14,'#a3161a',LUZ,PI/2);for(const v of[.75,.95,1.15])C(s*v,1.22,z0+5.42,.13,.03,.13,v<1?'#a3161a':'#c98a1a',LUZ,PI/2);B(s*.6,.88,z0+5.3,.08,.6,.08,f)}
+ B(0,1.22,z0+5.37,2.5,.22,.08,f);B(0,.55,z0+5.33,2.4,.13,.1,f);for(let i=-3;i<4;i++)B(i*.34,.55,z0+5.385,.34,.08,.012,i%2?'#c62a2a':'#f2f2f2');
+ if(cab){cabina(-L/2,cab,1.1);B(0,.95,-L/2+3.2,.9,.24,3.6,'#23272a');for(const z of[-.62,.68])for(const s of S)rueda(s*.985,z0-4.49+z,.5,.58)}}
+function cisterna(x,y,w,h,o={}){if(o.tres)return cisterna3(x,y,w,h,o.cab);const q=mv(x,y,w,h),L=q.L;ob(o.cab?'Camión cisterna':'Cisterna',q.x,q.z,2.6,L,3.92,q.o);const G=!!o.gab,k=G?L-6.816:o.cab?2.75:0,l=L-k,zc=G?1.335:k/2,AN=G?2.58:2.5,c=o.c||'#eeeadb',f=o.c?'#26292c':'#23303a',r=o.c&&!o.gab?'#8c9296':o.gab?'#ccd0cb':'#e9e6dc',Y=G?2.1:2.2,A=1.86,g=G?1.2:0,yb=Y+A*.3,zt=zc-g/2,lt=l-g,t0=zc-l/2,t1=zc+l/2,m=Math.max(3,Math.round(lt/1.9));
  // cuerpo de esquinas redondas, costuras de soldadura, largueros y apoyos
  pz('sup',0,Y,zt,AN,A,lt,c);for(let i=1;i<m;i++)pz('sup',0,Y,t0+lt*i/m,AN+.012,A+.012,.035,c);for(const s of[-.42,.42])B(s,1.05,zc,.12,.28,l-.3,f);for(let i=0;i<=m;i++)B(0,1.24,t0+.35+(lt-.7)*i/m,1.5,.16,.14,c);
  // pasarela con tapas y barandas de dos tubos
@@ -335,7 +359,7 @@ for(let z=189.5;z<=240;z+=10)for(const x of[46,78,110])columna(x,z,9.6,1);
 ob('Vigas',0,0,1,1,0,{solido:false});for(const x of[46,78,110])B(x,7,214.5,.4,1,50,'#a5a197',CONC);
 for(let z=125.5;z<=196;z+=10){columna(35.5,z,6.7,.9);columna(4.6,z,6.7,.8)}
 zona(0,85.5);muro(3,40,.4,71,4.3);ob('Muro',7.6,112.2,8.8,.4,8);B(0,4,0,8.8,8,.4,'#aaa69a',BLOQ);B(0,8.05,0,8.9,.14,.5,'#7a7871',CONC);B(-4.2,2.15,-.7,.4,4.3,1.2,'#a09d95',BLOQ);muro(8,100,24,.35,1.1);zona(-1,85.5);
-for(let i=0;i<7;i++)cisterna(7,44+i*5,12,2.7);
+for(let i=0;i<7;i++)cisterna(7,44+i*5,12,2.7,{tres:1});
 auto(9,103.4,1.9,4.4,'#ecece8');auto(13,103.4,1.9,4.4,'#202327');auto(17,103.4,1.9,4.5,'#484c54','suv');auto(21,103.4,1.9,4.4,'#dededa');
 zona(-2.5,85.5);// cerco de lata con techito: columnas z 90 a 70, paso abierto junto a la manguera
 function lata(z0,z1,liso){const L=z1-z0,n=Math.max(2,Math.round(L/1.9));ob('Cerco de lata',38.27,(z0+z1)/2,.2,L,3);B(0,1.55,0,.06,2.9,L,liso?'#dcdeda':'#d5d5cd',liso?YESO:CORR);for(let i=0;i<=n;i++)B(.04,1.55,-L/2+L*i/n,.05,2.95,liso?.04:.07,liso?'#b9bbb5':'#a89f92',liso?0:OXID);for(const y of[.1,3])B(.03,y,0,.09,.1,L,'#a99f92',OXID)}
@@ -394,7 +418,7 @@ cilindro(109.3,62,'#1f5fae',.7,1.7);cilindro(109.3,63.2,'#1f5fae',.7,1.7);
 for(let i=0;i<3;i++){ob('Tanques de aire',107.4-(i%2)*.2,55+i*1.7,1.5,1.5,1.35,{mov:true});for(const[a,b]of[[-.45,.25],[0,.25],[.45,.25],[-.23,.66],[.23,.66],[0,1.07]])C(a,b+.05,0,.44,1.35,.44,'#2c3135',0,PI/2)}
 tolva(37.2,41.3,2.7,10.4);tolva(37.2,54.3,2.7,10.4);
 ob('Pórtico rodante',39.6,69,4.6,1.8,4.4,{mov:true});B(0,4.2,0,4.6,.25,.2,'#8f9794');for(const s of[-2.1,2.1]){barra(s,4.2,0,s,.2,-.8,.14,'#8f9794');barra(s,4.2,0,s,.2,.8,.14,'#8f9794');B(s,1,0,.1,.1,1.4,'#8f9794');for(const t of[-.8,.8])C(s,.12,t,.24,.1,.24,'#1c1e20',GOMA,0,0,PI/2)}
-cisterna(42.3,24,2.7,14,{cab:'#bf1f2a'});cisterna(37.6,28,2.7,9);cisterna(70.2,23.6,14.5,2.7,{c:'#2b2f33',cab:'#dd4f26'});
+cisterna(42.3,24,2.7,14,{cab:'#bf1f2a',tres:1});cisterna(37.6,28,2.7,9,{tres:1});cisterna(70.2,23.6,14.5,2.7,{c:'#2b2f33',cab:'#dd4f26'});
 zona();for(const[x,z,w,d]of[[24,111,19,11],[29,95.5,12.6,12.6]]){ob('Carpa',x,z,w,d,5.6);pz('tunel',0,1.2,0,w,4.6,d,'#e9e5d8',LONA);for(const s of[-1,1])B(s*(w/2-.1),.6,0,.12,1.2,d,'#b5ac97',LONA);for(let i=0;i<=5;i++)for(const s of[-1,1])B(s*(w/2-.15),.8,-d/2+i*d/5,.12,1.6,.12,'#767b7c')}
 zona(0,119.5);for(const[x,y,w,h]of[[60,31,9,2.4],[60,35,8,1.6]]){ob('Perfiles de acero',x+w/2,y+h/2,w,h,.6,{mov:true});for(let i=0;i<14;i++)B((az()-.5)*.8,.1+.16*(i%3),-h/2+.2+(i*.37)%(h-.3),w-1,.13,.16,i%2?'#96502f':'#7d452d',OXID);for(const s of[-.35,.35])B(s*w,.04,0,.14,.1,h,'#a57c48',MADE)}
 zona();ob('Cobertizo',104.6,131,19.5,17,0,{solido:false});pz('boxT',0,4.6,0,20,.12,17.5,'#5f473c',CORR,.05);for(const x of[-9.3,0,9.3])pz('box',x,4.3,0,.2,.3,16.4,'#53605f',OXID);for(const z of[-7.8,0,7.8])pz('box',0,4.35,z,19,.25,.2,'#53605f',OXID);encoge(.6,1.5);
@@ -475,7 +499,7 @@ ob('Letreros',50.6,252,1,1,0,{solido:false});letrero('TIERRA',3.1,1.1,-.06,.6,.8
 for(const[x0,x1,z0,z1]of[[12,35.2,112,130],[35.2,37,112,115.3],[35.2,37,117.7,125.8],[35.2,37,128.2,130]])ob('Oficinas',(x0+x1)/2-2,(z0+z1)/2+85,x1-x0,z1-z0,8.4);
 ob('Alambre de púas',3.2,161.3,.7,71.6,5,{solido:false});for(let i=0;i<36;i++)pz('puas',0,4.7,-34.7+i*1.983,1,1,1,'#cdd3d6',LISO,0,0,i*2.1);
 // cisternas estacionadas en el patio del fondo, en el sitio donde se ven desde el satélite
-for(const[x,z]of[[83.4,107],[77.5,108],[73.4,108],[69.4,107],[65.2,106.5],[84,92.5],[105.8,83],[92.8,77],[89.2,76],[101.4,55],[97.6,55],[106,43],[102.4,43],[83.4,34],[59.7,61],[34.7,39.5]])cisterna(x-1.35,z-5.5,2.7,11);
+for(const[i,[x,z]]of[[83.4,107],[77.5,108],[73.4,108],[69.4,107],[65.2,106.5],[84,92.5],[105.8,83],[92.8,77],[89.2,76],[101.4,55],[97.6,55],[106,43],[102.4,43],[83.4,34],[59.7,61],[34.7,39.5]].entries())cisterna(x-1.35,z-5.5,2.7,11,{tres:i<5});
 // unidad en trabajo al fondo de la nave 1, junto a la lata y delante del contenedor azul
 cisterna(47.65,189.28,2.5,9.94,{cab:'#a81c2c',c:'#d3d7d2',gab:1});
 ob('Máquina de soldar',51.9,190.6,.75,1.15,1.3,{mov:true});B(0,.5,0,.6,.62,1,'#e2c21c');B(0,.62,.02,.62,.3,.86,'#1f2224');B(0,1,-.2,.42,.34,.5,'#1f2224');B(0,1.19,-.2,.44,.05,.52,'#e2c21c');B(0,1,.06,.34,.24,.02,'#e2c21c');for(const s of[-.3,.3])for(const t of[-.45,.45])C(s,.11,t,.22,.07,.22,'#1c1e20',GOMA,0,0,PI/2);for(let i=0;i<9;i++){const a=i*.7,b=a+.7;barra(.34+Math.cos(a)*.02,.75+Math.sin(a)*.2,.1+Math.cos(a)*.2,.36,.75+Math.sin(b)*.2,.1+Math.cos(b)*.2,.035,'#17191b')}
