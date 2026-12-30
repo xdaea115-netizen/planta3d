@@ -547,6 +547,29 @@ ob('Muro',30.4,243.62,1.5,.16,4.2);B(0,2.1,0,1.5,4.2,.16,'#e4e1d6',YESO);// cier
 // cuatro tolvas más en fila en el patio, siempre al final
 for(const x of[46.15,49.45,52.75,56.05])tolva(x,142.5,2.7,8.9);
 
+{// Cama baja de 40 t según plano: 12,694 de largo, 2,90 de ancho, 3,102 de alto con las rampas arriba, cama a 0,89 y tres ejes a 1,30 con llantas de 0,78; siempre al final
+ ob('Cama baja',54,210.5,2.9,12.694,3.102,{mov:true});const c='#17191b',d='#1f2224',v='#121416',m='#34393c',g='#8b918e',S=[-1,1],T=.89;
+ // cuello: plato a 1,30, perno rey a 0,451 del frente, caja y llanta de repuesto echada encima
+ B(0,1.315,-5.35,1.15,.03,1.95,c);C(0,1.22,-5.896,.09,.16,.09,g);B(0,1.66,-5.1,1.1,.04,2.4,d);for(const s of S){B(s*.5,1.49,-5.12,.1,.34,2.4,c);barra(s*.5,1.5,-3.98,s*.5,.72,-2.98,.3,c)}B(0,1.49,-6.31,1.1,.36,.07,c);B(0,1.49,-3.95,1.1,.34,.08,c);
+ for(let i=0;i<4;i++)B(0,1.49,-5.8+i*.5,.95,.28,.05,v);barra(0,1.5,-3.9,0,.86,-3.02,1,d);C(0,1.8,-5.9,.78,.24,.78,'#1c1e20',GOMA);C(0,1.8,-5.9,.42,.26,.42,'#9aa0a2');B(0,1.94,-5.9,.5,.03,.08,m);
+ // caja de herramientas, manivela y patas de apoyo
+ B(.86,1.42,-4.35,.5,.42,.7,d);B(1.12,1.44,-4.35,.02,.06,.18,g);B(-.8,1.4,-4.35,.4,.34,.5,m);for(const s of S){B(s*.98,.86,-3.32,.15,.95,.15,m);B(s*.98,.24,-3.32,.1,.4,.1,g);B(s*.98,.03,-3.32,.34,.06,.34,m);B(s*.74,1.1,-3.32,.4,.12,.12,c)}B(0,1.02,-3.32,1.9,.07,.07,m);
+ // cama útil de 4,60: plancha con costuras, vigas y travesaños
+ B(0,T-.02,-.64,2.86,.04,4.6,d);for(let i=1;i<6;i++)B(0,T+.002,-2.94+i*.767,2.8,.006,.03,m);for(const x of[-.72,0,.72])B(x,T+.002,-.64,.03,.006,4.6,m);
+ for(const s of S){B(s*.48,.62,.55,.14,.46,7,c);B(s*1.41,.72,-.66,.08,.34,4.66,c);barra(s*1.41,.56,1.66,s*1.41,.8,1.75,.06,c)}for(let i=0;i<13;i++)B(0,.7,-2.85+i*.62,2.76,.22,.07,v);B(0,.7,-2.95,2.86,.36,.07,c);
+ // brazos extensibles recogidos con sus ganchos: afuera dan los 3,40 del plano
+ for(const s of S)for(let i=0;i<6;i++){const z=-2.55+i*.76;B(s*1.43,.76,z,.03,.13,.17,m);B(s*1.443,.76,z,.012,.07,.1,g);C(s*1.42,.58,z+.36,.1,.03,.1,g,0,0,0,PI/2)}
+ // zona de ejes: cubrellantas al ras con varillas antideslizantes y canal al centro
+ for(const s of S){B(s*.97,T-.02,3.5,.94,.04,3.7,d);for(let i=0;i<24;i++)B(s*.97,T+.008,1.75+i*.153,.86,.02,.035,m);B(s*1.42,T-.05,3.5,.06,.1,3.7,c)}B(0,T-.07,3.5,1,.04,3.7,v);for(const z of[1.68,2.81,4.11,5.33])B(0,T-.06,z,2.84,.1,.07,c);
+ // tres ejes a 1,30 con llantas dobles y muelles
+ for(const z of[2.16,3.46,4.76]){C(0,.39,z,.13,1.9,.13,m,0,0,0,PI/2);for(const s of S){rueda(s*.985,z,.39,.5);C(s*1.24,.39,z,.16,.05,.16,g,0,0,0,PI/2);barra(s*.48,.58,z-.5,s*.48,.44,z,.08,m);barra(s*.48,.44,z,s*.48,.58,z+.5,.08,m)}}
+ // riel posterior, luces y parachoques
+ B(0,.72,5.55,2.86,.32,.42,c);B(0,T-.01,5.55,2.86,.02,.42,d);for(const s of S){B(s*.32,.72,5.78,.34,.14,.03,v);for(const x of[.22,.4])C(s*x,.72,5.8,.11,.03,.11,x<.3?'#a3161a':'#c98a1a',LUZ,PI/2);B(s*.985,.38,5.4,.5,.42,.02,'#0f1011',GOMA)}B(0,.46,5.78,1.3,.1,.08,c);for(let i=-2;i<3;i++)B(i*.26,.46,5.825,.26,.07,.01,i%2?'#c62a2a':'#f2f2f2');
+ // dos rampas de 0,67 levantadas, con peldaños, bisagras y resorte
+ for(const s of S){for(const x of[.795,1.115,1.405])barra(s*x,.86,6.02,s*x,3.07,5.62,.07,c);for(let i=0;i<11;i++){const t=i/10;B(s*1.1,.9+2.15*t,6.01-.39*t,.67,.06,.09,i%2?m:d)}for(const x of[.82,1.38])B(s*x,.8,5.87,.07,.2,.34,m);
+  barra(s*1.1,.6,5.8,s*1.1,.6,6.3,.08,c);barra(s*1.1,.6,6.29,s*1.1,1.45,5.96,.06,m);C(s*1.1,1.05,6.13,.12,.5,.12,g,0,-.37)}
+}
+
 /* ============ PISO DIBUJADO ============ */
 const PX=16,piso=document.createElement('canvas'),agua=document.createElement('canvas');piso.width=W*PX;piso.height=H*PX;agua.width=W*8;agua.height=H*8;
 {const c=piso.getContext('2d'),a=agua.getContext('2d');c.scale(PX,PX);a.scale(8,8);const R=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)},O=(q,x,y,rx,ry,f)=>{q.fillStyle=f;q.beginPath();q.ellipse(x,y,rx,ry,0,0,7);q.fill()};
@@ -764,10 +787,10 @@ function guarda(){try{localStorage[CLAVE]=JSON.stringify(movs.filter(o=>o.x!==o.
 try{for(const[i,n,x,y,z,r]of JSON.parse(localStorage[CLAVE]||'[]')){const o=porId(i);if(o&&o.mov&&o.n===n){Object.assign(o,{x,y,z,rot:r});escribe(o)}}}catch(e){}
 
 /* --- números de unidad: solo para lo que ya tiene estructura armada --- */
-const ARMADAS=['Cisterna','Camión cisterna','Semirremolque tolva','Tolva en fabricación','Tanque en fabricación','Chasis en fabricación','Plancha'],unidades=movs.filter(o=>ARMADAS.includes(o.n)),NUMS=PRE+'planta3d_num';
+const ARMADAS=['Cisterna','Camión cisterna','Semirremolque tolva','Tolva en fabricación','Tanque en fabricación','Chasis en fabricación','Plancha','Cama baja'],unidades=movs.filter(o=>ARMADAS.includes(o.n)),NUMS=PRE+'planta3d_num';
 let mover=false,ficha=null,plano=false;const todasU=[...unidades];
 // qué piezas de cada unidad se pintan (color de fábrica: tono) y el color elegido, que se guarda aparte
-const PINTA={'Semirremolque tolva':{'#d8dbd0':1,'#c9ccc2':.86},'Tolva en fabricación':{'#46302d':1,'#4d3631':1,'#543c37':.86,'#6e544c':.86,'#5f4841':.8},'Tanque en fabricación':{'#5e4035':1,'#7a5445':.86},'Plancha':{'#17191b':1,'#1f2224':.95,'#121416':.86},'Chasis en fabricación':{'#43383b':1,'#4d4144':.9,'#493d40':.92,'#6b4c40':.92}},CLCOL=PRE+'planta3d_color';
+const PINTA={'Semirremolque tolva':{'#d8dbd0':1,'#c9ccc2':.86},'Tolva en fabricación':{'#46302d':1,'#4d3631':1,'#543c37':.86,'#6e544c':.86,'#5f4841':.8},'Tanque en fabricación':{'#5e4035':1,'#7a5445':.86},'Plancha':{'#17191b':1,'#1f2224':.95,'#121416':.86},'Cama baja':{'#17191b':1,'#1f2224':.95,'#121416':.86},'Chasis en fabricación':{'#43383b':1,'#4d4144':.9,'#493d40':.92,'#6b4c40':.92}},CLCOL=PRE+'planta3d_color';
 for(const o of unidades){const t=PINTA[o.n]?Object.entries(PINTA[o.n]).map(([h,k])=>[String(hex(h)),k]):[[String(o.partes.find(q=>q.m==='sup').c),1]];for(const q of o.partes){const k=t.find(x=>x[0]===String(q.c));if(k)q.pin=k[1]}}
 try{for(const[i,n,c]of JSON.parse(localStorage[CLCOL]||'[]')){const o=porId(i);if(o&&o.n===n&&unidades.includes(o)&&COLORES[c]){o.color=c;escribe(o)}}}catch(e){}
 const guardaColores=()=>{try{localStorage[CLCOL]=JSON.stringify(todasU.filter(o=>o.color).map(o=>[o.id,o.n,o.color]))}catch(e){aviso('No pude guardar el color en este navegador.',4)}};
