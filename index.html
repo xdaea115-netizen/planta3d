@@ -1172,6 +1172,15 @@ $('iV').onclick=()=>{ponPanel(null);lock()};
 try{for(const[i,n]of JSON.parse(localStorage[CLBOR]||'[]')){const o=porId(i);if(o&&o.mov&&o.n===n)saca(o)}}catch(e){}
 
 try{const a=sessionStorage.planta3d_previo;if(a){sessionStorage.removeItem('planta3d_previo');hist.push({previo:JSON.parse(a)});aviso('Copia cargada. Con Deshacer vuelves a lo que tenías antes.',6)}}catch(e){}
+/* --- versión nueva: el navegador guarda la página unos minutos, así que se pregunta por la fecha de la publicada y, si es otra, se recarga sola.
+   Espera a que no haya nada en la mano, ni paneles abiertos, ni cambios por guardar, y vuelve a la misma vista --- */
+let toque=0,nueva='';for(const t of['keydown','mousedown','mousemove','wheel'])addEventListener(t,()=>{toque=performance.now()},{capture:true,passive:true});
+async function buscaNueva(){if(sale||nueva)return;try{const u=location.href.split('#')[0],lee1=async o=>Date.parse((await fetch(u,{signal:AbortSignal.timeout(20000),...o})).headers.get('last-modified')),mia=Date.parse(document.lastModified),f=await lee1({method:'HEAD',cache:'no-cache'});
+ if(!(f>mia+1500)||sessionStorage.planta3d_version===String(f))return;if(await lee1({cache:'reload'})>mia+1500)nueva=String(f)}catch(e){}}
+function ponNueva(){const quieto=performance.now()-toque;if(!nueva||sale||mano.o||panel||gz||!unido||!guardado||ocupado||!(document.hidden||!toque||quieto>15000)||Object.keys(difer()).length)return;
+ try{sessionStorage.planta3d_version=nueva;sessionStorage.planta3d_vista=JSON.stringify({m:modo,p:plano,t:plano?techoAntes:techoOn,g:mover,F:[F.x,F.y,F.z,F.yaw,F.pit],J:[J.x,J.y,J.z,J.yaw,J.pit],P:[P.x,P.z,P.alto,P.yaw]})}catch(e){return}location.reload()}
+try{const a=sessionStorage.planta3d_vista;if(a){sessionStorage.removeItem('planta3d_vista');const v=JSON.parse(a),pon=(o,c,l)=>c.forEach((q,i)=>{if(Number.isFinite(l[i]))o[q]=l[i]});techoOn=!!v.t;mover=!!v.g;pon(F,['x','y','z','yaw','pit'],v.F);pon(J,['x','y','z','yaw','pit'],v.J);if(v.m==='trotar')modo='trotar';if(v.p){P.ya=true;pon(P,['x','z','alto','yaw'],v.P);entraPlano()}aviso('Planta 3D se actualizó.',4)}}catch(e){}
+buscaNueva();setInterval(buscaNueva,60000);setInterval(ponNueva,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)buscaNueva()});
 ponCal(cal);entraVivo();hud();requestAnimationFrame(ciclo);
 </script>
 </body>
